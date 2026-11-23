@@ -1,0 +1,53 @@
+# Agent Runtime Security (ARS)
+# Developed by: Yasar Mulani
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-runtime-security"
+version = "0.1.0.dev1"
+description = "A session-aware security gateway for tool-using AI agents: delegated authorization, argument-level policy, cross-tool information-flow control, and tamper-evident audit."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yasar Mulani" }]
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "PyYAML>=6.0",
+    "sqlglot>=25",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6",
+    "ruff>=0.4",
+    "mypy>=1.8",
+    "types-PyYAML",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["ars"]
+plugins = ["pydantic.mypy"]

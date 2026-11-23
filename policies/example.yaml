@@ -1,0 +1,67 @@
+# Agent Runtime Security (ARS) - example policy
+# Developed by: Yasar Mulani
+# SPDX-License-Identifier: Apache-2.0
+#
+# Used by `make demo` and by the test suite. Matches the simulated world in
+# src/ars/tools/demo_env.py.
+#
+# Semantics (ADR-005, ADR-010):
+#   - Deny by default: a tool not listed for BOTH the user and the agent is denied.
+#   - A call must satisfy the user's constraints AND the agent's constraints.
+#   - Every file grant needs path_under, every HTTP grant needs domains,
+#     every email grant needs recipient_domains. No unscoped grants.
+#   - sql_mode is read_write only if BOTH user and agent say read_write.
+
+version: 1
+revision: "2026-11-23.1"
+
+users:
+  alice:                     # analyst: broad access
+    agents: [assistant]
+    tools:
+      read_file:
+        path_under: [/workspace]
+      write_file:
+        path_under: [/workspace/reports]
+        max_bytes: 65536
+      http_get:
+        domains: [docs.example.com, "*.wikipedia.org"]
+      http_post:
+        domains: [api.partner.example]
+        max_bytes: 4096
+      send_email:
+        recipient_domains: [example.com]
+        require_approval: true
+      sql_query:
+        sql_mode: read_write
+
+  bob:                       # intern: documentation only
+    agents: [assistant]
+    tools:
+      read_file:
+        path_under: [/workspace/docs]
+      sql_query:
+        sql_mode: read_only
+
+  carol:                     # has not delegated to any agent
+    agents: []
+    tools:
+      read_file:
+        path_under: [/workspace/docs]
+
+agents:
+  assistant:                 # general-purpose agent: capabilities are capped here too
+    tools:
+      read_file:
+        path_under: [/workspace]
+      write_file:
+        path_under: [/workspace/reports]
+      http_get:
+        domains: [docs.example.com, "*.wikipedia.org"]
+      http_post:
+        domains: [api.partner.example]
+      send_email:
+        recipient_domains: [example.com]
+        require_approval: true
+      sql_query:
+        sql_mode: read_only
